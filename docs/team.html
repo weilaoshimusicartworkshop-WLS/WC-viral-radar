@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh"><head>
+<html lang="zh">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="refresh" content="60">
 <script>
 /* 主题:light(默认)/ dark / system,存在 localStorage 'vr-theme',整个网站共用 */
 (function () {
@@ -25,24 +25,489 @@
   window.addEventListener('storage', function (e) { if (e.key === KEY) { pref = e.newValue || 'light'; changed(); } });
 })();
 </script>
-<title>爆款雷达 · 还在加载</title>
+<title>工作台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root{color-scheme:light;--bg:#f5f6fa;--text:#151b26;--muted:#586276;--faint:#8a93a4;--ring:#dfe3ea}
-  :root[data-theme="dark"]{color-scheme:dark;--bg:#0a0d13;--text:#e8e8ea;--muted:#9a9aa2;--faint:#6e6e78;--ring:#2a2f3a}
-  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
-       background:var(--bg);color:var(--text);text-align:center;padding:24px;
-       font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
-  .spin{width:34px;height:34px;margin:0 auto 26px;border:3px solid var(--ring);
-        border-top-color:#ff785a;border-radius:50%;animation:s 1s linear infinite}
-  @keyframes s{to{transform:rotate(360deg)}}
-  h1{font-size:23px;margin:0 0 14px;font-weight:600}
-  p{margin:8px 0;color:var(--muted);font-size:15px;line-height:1.75}
-  .hint{margin-top:30px;font-size:13.5px;color:var(--faint)}
-  @media(prefers-reduced-motion:reduce){.spin{animation:none}}
-</style></head><body><div>
-  <div class="spin"></div>
-  <h1>你的页面还在加载中,请稍等</h1>
-  <p>第一次大约需要 20-60 分钟。</p>
-  <p>这一页会自己刷新,你可以先去忙别的。</p>
-  <p class="hint">等很久都没变?回到安装 SOP 第 7 步,<br>到仓库的 Actions 看 Sync Content 有没有跑完。</p>
-</div></body></html>
+  :root {
+    color-scheme: light;
+    --bg: #f5f6fa; --card: #ffffff; --card-hi: #f2f4f8; --border: #e1e5ed; --border-hi: #c8d0dd;
+    --text: #151b26; --muted: #586276; --faint: #8a93a4; --accent: #2563eb; --green: #11905a;
+    --orange: #c2690b; --pink: #d6336c; --red: #d92d2d; --fire1: #ff8a3d; --fire2: #ff4d6d; --hot: #e0561f;
+    --header-bg: rgba(245,246,250,.88); --inset: #f5f6fa; --embed: #eceff5;
+    --shim-a: #eceff5; --shim-b: #f8f9fc; --scroll: #c8d0dd; --scroll-hi: #a9b3c3; --ghost: #b3bccb;
+    --cnt-bg: rgba(21,27,38,.06); --shadow: rgba(30,40,60,.13); --overlay: rgba(245,246,250,.92);
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0a0d13; --card: #11151d; --card-hi: #151a24; --border: #1d2430; --border-hi: #2c3546;
+    --text: #e8ecf3; --muted: #8a94a6; --faint: #5b6577; --accent: #5ea1ff; --green: #3fd68f;
+    --orange: #f0a33f; --pink: #ff6b9d; --red: #ff5c5c; --fire1: #ff8a3d; --fire2: #ff4d6d; --hot: #ff7a4d;
+    --header-bg: rgba(10,13,19,.86); --inset: #0c0f16; --embed: #080b10;
+    --shim-a: #0b0e15; --shim-b: #121826; --scroll: #232c3b; --scroll-hi: #2c3546; --ghost: #2c3546;
+    --cnt-bg: rgba(255,255,255,.06); --shadow: rgba(0,0,0,.45); --overlay: rgba(6,8,12,.88);
+  }
+  :root {
+    --font:'Inter',-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+    --disp:'Space Grotesk','Inter','PingFang SC','Microsoft YaHei',sans-serif;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text); font-family:var(--font); -webkit-font-smoothing:antialiased; }
+  ::selection { background:rgba(94,161,255,.3); }
+  ::-webkit-scrollbar { width:10px; } ::-webkit-scrollbar-thumb { background:var(--scroll); border-radius:8px; }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; border-radius:6px; }
+  .ic { width:14px; height:14px; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; fill:none; flex:none; }
+
+  header { position:sticky; top:0; z-index:50; background:var(--header-bg);
+    backdrop-filter:blur(14px); border-bottom:1px solid var(--border); padding:13px 20px; }
+  .hrow { display:flex; flex-wrap:wrap; gap:10px; align-items:center; max-width:1200px; margin:0 auto; }
+  .brand { display:flex; align-items:center; gap:10px; margin-right:auto; }
+  .mark { width:31px; height:31px; border-radius:9px; display:grid; place-items:center;
+    background:linear-gradient(135deg,var(--fire1),var(--fire2)); box-shadow:0 4px 16px rgba(255,92,80,.35); }
+  .mark .ic { width:17px; height:17px; color:#fff; }
+  h1 { font-family:var(--disp); font-size:16.5px; font-weight:700; line-height:1.15; }
+  h1 small { display:block; color:var(--faint); font-family:var(--font); font-weight:400; font-size:10.5px; }
+  .me { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--muted); cursor:pointer;
+    background:var(--card); border:1px solid var(--border); border-radius:10px; padding:7px 12px;
+    transition:border-color .18s; }
+  .me:hover { border-color:var(--border-hi); }
+  .me b { color:var(--text); }
+
+  nav { display:flex; gap:7px; max-width:1200px; margin:12px auto 0; flex-wrap:wrap; }
+  .ntab { display:inline-flex; align-items:center; gap:7px; background:var(--card);
+    border:1px solid var(--border); border-radius:999px; padding:7px 16px; font-size:13.5px;
+    color:var(--muted); cursor:pointer; user-select:none; transition:all .18s; }
+  .ntab:hover { border-color:var(--border-hi); color:var(--text); }
+  .ntab.on { color:var(--text); background:linear-gradient(135deg,rgba(255,138,61,.15),rgba(255,77,109,.15));
+    border-color:rgba(255,120,90,.45); }
+
+  main { max-width:1200px; margin:22px auto; padding:0 20px; }
+  .page { display:none; } .page.on { display:block; }
+
+  .stats { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px; }
+  .stat { flex:1; min-width:130px; background:var(--card); border:1px solid var(--border);
+    border-radius:14px; padding:14px 16px; }
+  .stat .v { font-family:var(--disp); font-size:26px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .stat .l { color:var(--faint); font-size:12px; margin-top:2px; }
+  .stat.sh .v { color:var(--orange); } .stat.dn .v { color:var(--green); } .stat.pd .v { color:var(--accent); }
+
+  section { background:var(--card); border:1px solid var(--border); border-radius:16px;
+    padding:16px 18px; margin-bottom:16px; }
+  section h2 { font-size:14px; font-weight:600; display:flex; align-items:center; gap:8px; margin-bottom:12px; }
+  section h2 .ic { color:var(--orange); }
+  section h2 small { color:var(--faint); font-weight:400; font-size:11.5px; margin-left:auto; }
+  .row { display:flex; align-items:center; gap:10px; padding:10px 0; border-top:1px solid var(--border);
+    font-size:13px; flex-wrap:wrap; }
+  .row .hookline { flex:1; min-width:200px; color:var(--text); overflow:hidden; text-overflow:ellipsis;
+    white-space:nowrap; }
+  .row .hookline small { color:var(--faint); display:block; font-size:11px; margin-top:1px; }
+  .row .who2 { color:var(--accent); text-decoration:none; font-weight:600; font-size:12px; white-space:nowrap; }
+  .xb { font-family:var(--disp); font-weight:600; font-size:11px; color:var(--orange);
+    border:1px solid rgba(240,163,63,.4); background:rgba(240,163,63,.07); border-radius:99px;
+    padding:2px 8px; white-space:nowrap; }
+  .pill { display:inline-flex; align-items:center; gap:4px; background:var(--inset); color:var(--muted);
+    border:1px solid var(--border); border-radius:9px; padding:5.5px 10px; font-size:11.5px;
+    cursor:pointer; text-decoration:none; font-family:var(--font); transition:all .18s; white-space:nowrap; }
+  .pill .ic { width:11px; height:11px; }
+  .pill:hover { color:var(--accent); border-color:rgba(94,161,255,.5); }
+  .pill.ok:hover { color:var(--green); border-color:rgba(63,214,143,.5); }
+  .pill.bad:hover { color:var(--red); border-color:rgba(255,92,92,.5); }
+  .none { color:var(--faint); font-size:13px; padding:14px 0 6px; }
+
+  .act { display:flex; gap:9px; padding:7px 0; border-top:1px solid var(--border);
+    font-size:12.5px; color:var(--muted); }
+  .act time { color:var(--faint); font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .act b { color:var(--text); font-weight:600; }
+  .act .to { color:var(--orange); }
+
+  #radarWrap { height:calc(100vh - 150px); min-height:500px; border:1px solid var(--border);
+    border-radius:16px; overflow:hidden; }
+  #radarWrap iframe { width:100%; height:100%; border:0; }
+
+  .sop { max-width:820px; }
+  .sop h3 { font-size:15px; margin:22px 0 10px; display:flex; gap:8px; align-items:center; }
+  .sop h3 .ic { color:var(--orange); }
+  .sop ol { margin:0 0 8px 22px; color:var(--muted); font-size:13.5px; line-height:1.9; }
+  .sop ol b { color:var(--text); }
+  .sop p { color:var(--muted); font-size:13px; line-height:1.7; margin-bottom:6px; }
+  .sop table { border-collapse:collapse; font-size:13px; margin:8px 0; }
+  .sop td, .sop th { border:1px solid var(--border); padding:7px 14px; color:var(--muted); }
+  .sop th { color:var(--text); background:var(--card-hi); }
+
+  #mission { border:1px solid rgba(255,120,90,.35); border-radius:16px; padding:15px 18px;
+    margin-bottom:14px; background:linear-gradient(135deg,rgba(255,138,61,.10),rgba(255,77,109,.10)); }
+  #mission .mt { font-weight:600; font-size:14px; display:flex; gap:8px; align-items:center; }
+  #mission .mt .ic { color:var(--orange); }
+  #mission .md { color:var(--muted); font-size:12.5px; margin-top:5px; line-height:1.6; }
+  #mission .md b { color:var(--text); font-family:var(--disp); }
+  #overlay { position:fixed; inset:0; background:var(--overlay); backdrop-filter:blur(6px);
+    z-index:200; display:none; place-items:center; }
+  #overlay.show { display:grid; }
+  .obox { background:var(--card); border:1px solid var(--border-hi); border-radius:18px;
+    padding:28px 30px; width:min(92vw,380px); }
+  .obox h2 { font-family:var(--disp); font-size:18px; margin-bottom:6px; }
+  .obox p { color:var(--muted); font-size:13px; margin-bottom:16px; }
+  .obox input, .obox select { width:100%; background:var(--inset); color:var(--text);
+    border:1px solid var(--border); border-radius:10px; padding:10px 13px; font-size:14px;
+    font-family:var(--font); margin-bottom:11px; }
+  .obox input:focus, .obox select:focus { border-color:var(--accent); outline:none; }
+  .obox button { width:100%; background:linear-gradient(135deg,var(--fire1),var(--fire2));
+    color:#fff; border:0; border-radius:10px; padding:11px; font-size:14px; font-weight:600;
+    font-family:var(--font); cursor:pointer; }
+  .obox button:active { transform:scale(.98); }
+
+  #toast { position:fixed; bottom:26px; left:50%; transform:translateX(-50%) translateY(8px);
+    background:var(--card-hi); border:1px solid var(--border-hi); border-radius:11px;
+    padding:11px 20px; font-size:13px; display:none; z-index:300; opacity:0;
+    box-shadow:0 12px 32px var(--shadow); transition:opacity .2s, transform .2s; }
+  #toast.show { display:block; opacity:1; transform:translateX(-50%) translateY(0); }
+  .theme { display: inline-flex; gap: 2px; padding: 3px; background: var(--card);
+    border: 1px solid var(--border); border-radius: 10px; }
+  .theme button { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 28px;
+    border: 0; border-radius: 7px; background: transparent; color: var(--faint); cursor: pointer;
+    transition: color .18s, background .18s; }
+  .theme button:hover { color: var(--text); }
+  .theme button[aria-pressed="true"] { background: var(--card-hi); color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--border-hi); }
+  .theme .ic { width: 15px; height: 15px; }
+  @media (prefers-reduced-motion: reduce) { * { animation:none!important; transition:none!important; } }
+</style>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><path d="m10 8 6 4-6 4Z"/><rect x="2" y="4" width="20" height="16" rx="3"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
+  <symbol id="i-radar" viewBox="0 0 24 24"><path d="M19.07 4.93A10 10 0 0 0 6.99 3.34"/><path d="M4 6h.01"/><path d="M2.29 9.62A10 10 0 1 0 21.31 8.35"/><path d="M16.24 7.76A6 6 0 1 0 8.23 16.67"/><path d="M12 18h.01"/><path d="M17.99 11.66A6 6 0 0 1 15.77 16.67"/><circle cx="12" cy="12" r="2"/><path d="m13.41 10.59 5.66-5.66"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+</svg>
+<header>
+  <div class="hrow">
+    <div class="brand">
+      <div class="mark"><svg class="ic"><use href="#i-flame"/></svg></div>
+      <h1>工作台<small id="updated"></small></h1>
+    </div>
+    <div class="theme" role="group" aria-label="主题">
+      <button type="button" data-t="light" title="浅色" aria-label="浅色"><svg class="ic"><use href="#i-sun"/></svg></button>
+      <button type="button" data-t="dark" title="深色" aria-label="深色"><svg class="ic"><use href="#i-moon"/></svg></button>
+      <button type="button" data-t="system" title="跟随系统" aria-label="跟随系统"><svg class="ic"><use href="#i-monitor"/></svg></button>
+    </div>
+    <div class="me" id="meBtn" title="点击修改身份">
+      <svg class="ic"><use href="#i-user"/></svg><span id="meLabel">未登记</span>
+    </div>
+  </div>
+  <nav>
+    <div class="ntab on" data-p="work"><svg class="ic"><use href="#i-clock"/></svg>今日工作</div>
+    <div class="ntab" data-p="radar"><svg class="ic"><use href="#i-radar"/></svg>爆款雷达</div>
+    <div class="ntab" data-p="sop"><svg class="ic"><use href="#i-book"/></svg>SOP</div>
+  </nav>
+</header>
+<main>
+  <div class="page on" id="p-work">
+    <div id="mission"></div>
+    <div class="stats">
+      <div class="stat pd"><div class="v" id="stPending">–</div><div class="l">未处理(待挑选)</div></div>
+      <div class="stat sh"><div class="v" id="stShoot">–</div><div class="l">拍摄中</div></div>
+      <div class="stat dn"><div class="v" id="stDone">–</div><div class="l">已处理</div></div>
+    </div>
+    <section id="secShoot">
+      <h2><svg class="ic"><use href="#i-video"/></svg>拍摄中队列<small>做完一条,点「完成」</small></h2>
+      <div id="shootList"></div>
+    </section>
+    <section id="secPick">
+      <h2><svg class="ic"><use href="#i-flame"/></svg>本周待挑选爆款 Top 8<small>看中就点「选中拍摄」,细看去爆款雷达</small></h2>
+      <div id="pickList"></div>
+    </section>
+  </div>
+  <div class="page" id="p-radar"><div id="radarWrap"></div></div>
+  <div class="page sop" id="p-sop">
+    <section>
+      <h3><svg class="ic"><use href="#i-flame"/></svg>SOP-01 · Marketer 每周选题流程(周一,约30分钟)</h3>
+      <ol>
+        <li>打开<b>爆款雷达</b>,点快筛「<b>真爆款 ×2+</b>」+「<b>近7天</b>」</li>
+        <li>看「爆款热词」确认本周主题方向(热词越多的主题越优先)</li>
+        <li>挑 <b>3–5 条</b>适合改编的。标准:话题跟我们相关 / Hook 可复制 / 我们拍得出来</li>
+        <li>每条点「<b>Brief</b>」复制 → 发到拍摄群</li>
+        <li>把选中的卡片<b>拖到「拍摄中」</b></li>
+        <li>明显不适合的拖「跳过」,保持未处理越少越好</li>
+      </ol>
+    </section>
+    <section>
+      <h3><svg class="ic"><use href="#i-video"/></svg>SOP-02 · Content Creator 拍摄改编流程(每条 ≤1天)</h3>
+      <ol>
+        <li>打开工作台「<b>今日工作</b>」,看拍摄中队列,从最旧的开始</li>
+        <li>打开原帖看 <b>3 遍</b>:第1遍看整体 / 第2遍拆 Hook(前3秒为什么让人停下) / 第3遍记结构(几个镜头、什么节奏)</li>
+        <li><b>改编不照抄</b>:换成我们的案例、口吻、行业。保留结构,替换内容</li>
+        <li>拍摄 → 剪辑。<b>前3秒必须有钩子</b>,字幕开头即出</li>
+        <li>发布后回到工作台,该条点「<b>完成</b>」</li>
+      </ol>
+    </section>
+    <section>
+      <h3><svg class="ic"><use href="#i-book"/></svg>SOP-03 · 状态定义(团队统一语言)</h3>
+      <table>
+        <tr><th>状态</th><th>意思</th><th>谁负责改</th></tr>
+        <tr><td>未处理</td><td>还没人筛选过</td><td>Marketer 每周清理</td></tr>
+        <tr><td>拍摄中</td><td>已选中,正在改编/拍摄/剪辑</td><td>Marketer 选中时拖入</td></tr>
+        <tr><td>已处理</td><td>已发布或已完成改编</td><td>Creator 完成时点</td></tr>
+        <tr><td>跳过</td><td>不适合我们,不再考虑</td><td>任何人</td></tr>
+      </table>
+    </section>
+    <section>
+      <h3><svg class="ic"><use href="#i-radar"/></svg>SOP-04 · 看到「引流」标签的帖子怎么学</h3>
+      <p>带「引流」标的帖子,重点<b>不是内容,是漏斗</b>。记录三件事:</p>
+      <ol>
+        <li>留言<b>关键词</b>是什么?(例:留言「Start」)</li>
+        <li>送的<b>诱饵</b>是什么?(模板 / 课程 / 清单)</li>
+        <li>之后导去<b>哪里</b>?(DM 自动回复 → 链接 → 报名页)</li>
+      </ol>
+      <p>好的打法直接抄结构,用我们的 GHL / ManyChat 实现。</p>
+    </section>
+    <section>
+      <h3><svg class="ic"><use href="#i-user"/></svg>SOP-05 · 竞对名单管理(发现好账号就加进来)</h3>
+      <ol>
+        <li>打开 Supabase「<b>competitors</b>」表,加一行</li>
+        <li><b>Username</b>:贴账号名或 IG <b>主页</b>链接都行(带 ?igsh= 参数没关系;不要贴帖子链接)</li>
+        <li><b>Tracker</b>:选 IG Competitors 或 AI Competitors</li>
+        <li><b>Active</b>:打勾✅ — <b>没勾不会抓</b></li>
+        <li>每周一自动生效;停止追踪 = 取消勾,不用删行</li>
+      </ol>
+      <p>加账号的标准:跟我们领域相关 / 内容有爆款相 / 值得学。发现雷达里某账号长期没爆款,把它 Active 取消,腾出额度换新的。</p>
+    </section>
+    <section>
+      <h3><svg class="ic"><use href="#i-user"/></svg>SOP-06 · 第一次设置 & 常见问题</h3>
+      <ol>
+        <li><b>登记身份:</b>第一次打开工作台会弹「你是谁」→ 输名字、选角色。这决定你看到的任务卡和排版</li>
+        <li><b>直接改状态:</b>雷达里把卡片拖到上方分类,或用卡片下拉选。看到绿色 ✓ 就成了。<b>不需要输任何密钥</b> —— 这套系统天生只允许改状态,改不了别的数据,所以安全无需登录</li>
+      </ol>
+      <p><b>常见问题:</b></p>
+      <table>
+        <tr><th>现象</th><th>原因</th><th>解决</th></tr>
+        <tr><td>改了状态没反应 / 报错</td><td>网络断了,或页面是旧版</td><td>刷新页面(Ctrl+Shift+R)再试</td></tr>
+        <tr><td>队友改的状态我看不到</td><td>页面最多 10 分钟同步一次</td><td>刷新页面即可;自己的改动是即时的</td></tr>
+        <tr><td>网页打不开 / 数据是空的</td><td>每周自动更新那天可能还在跑</td><td>等 1 小时后再开;还不行找老板看 GitHub Actions</td></tr>
+      </table>
+      <p>状态存在云端(Supabase),换电脑、关机都不会丢,全团队实时共享。</p>
+    </section>
+  </div>
+</main>
+<div id="overlay"><div class="obox">
+  <h2>👋 你是谁?</h2>
+  <p>登记一次,方便团队知道是谁在操作。</p>
+  <input id="oName" placeholder="你的名字" maxlength="20">
+  <select id="oRole">
+    <option value="Marketer">Marketer(选题/投放)</option>
+    <option value="Content Creator">Content Creator(拍摄/剪辑)</option>
+    <option value="Boss">Boss</option>
+  </select>
+  <button id="oSave">进入工作台</button>
+</div></div>
+<div id="toast"></div>
+<script id="data" type="application/json">[{"id": "DhRvv55ETxY", "tracker": "WC 竞对", "competitor": "clever_education_official", "caption": "🎪✨ CLEVER 20NITY CARNIVAL 圆满落幕！✨🎪\n\n两天，五个地点，一份属于 CLEVER 的 20岁生日礼物！🎂\n\n📍 19.12.2026｜Johor · Penang · Likas · Kepayan\n📍 20.12.2026｜KL\n\n从南到北，从西马到东马，谢谢每一位来到现场的你！💛\n\n谢谢孩子们，你们的笑声是这场嘉年华最棒的背景音乐 🎶\n谢谢爸爸妈妈，愿意把珍贵的周末留给我们，陪孩子一起玩、一起留下回忆 👨‍👩‍👧‍👦\n也谢谢每一位老师、工作人员和合作伙伴，因为有你们，才有这么温暖的两天 🙌\n\n20 年，是一届又一届孩子的成长，也是一个又一个家庭的信任。\n嘉年华结束了，但我们陪伴孩子成长的故事，还在继续。🌱\n\n下一个精彩，我们不见不散！🚀\n\n📸 你去了哪一场？留言告诉我们，也分享你最喜欢的瞬间吧！👇\n\n#CLEVER20NITY #CLEVER20NITYCARNIVAL #CLEVEREducation #CLEVER20周年 #KIDSCAMP2026", "transcript": "", "brk": "Hook类型: 情感共鸣与周年庆典回溯\n结构: 感谢信与活动回顾 → 亮点与笑声展示 → 品牌陪伴故事 → 展望未来与互动\n为什么火: 大型活动完美落幕引发集体情感共鸣，增强品牌信任感与凝聚力\n改编角度: 结合Bukit Jalil教室，用魏老师的户外体验或日常安亲点滴，突出20位新学生招募的陪伴温度", "my": "孩子每天放学回家,总是喊着无聊吗?\n很多家长以为,要让孩子不无聊,\n周末只能带他们去商场逛街、花大钱买玩具。\n其实不是这样的,\n真正能让孩子开心的,是带他们去接触大自然和体验真实生活。\n我们 Bukit Jalil 的安亲班,\n每个月都会带孩子们出去走走。\n第一个方法是去近距离接触小动物。\n让孩子去喂小动物,\n培养他们的勇气与爱心。\n第二个方法是去参观工厂。\n了解真实的生产过程,\n把课本知识变成真实体验。\n第三个方法是和同伴一起出发。\n在路上一起旅行,\n学习分享、沟通与独立。\n以前家长放工迟,\n孩子只能在家里看电视、等很久。\n现在把孩子送来我们这里,\n不但有舒适的学习环境和有经验的老师照顾,\n放学后还有安亲班、全科补习、功课班,\n甚至还送美术班和音乐课。\n每一次出游,都是孩子成长的一小步。\n现在孩子几岁呢?\n欢迎发 WhatsApp 给我们预约时间,\n来教室参观看看。\n让孩子在安心中学习,在快乐中成长。", "tags": "CLEVER20NITY, CLEVER20NITYCARNIVAL, CLEVEREducation, CLEVER20周年, KIDSCAMP2026", "bait": true, "type": "Carousel", "likes": 21, "comments": 0, "er": 2.02, "followers": 1039, "date": "2026-12-23", "url": "https://www.instagram.com/p/DhRvv55ETxY/", "video": false, "ratio": 0, "score": 2.02, "status": "未处理", "x": 1.2}, {"id": "DfrUE6CjGqk", "tracker": "WC 竞对", "competitor": "clever_education_official", "caption": "🚨 紧急呼叫！报名截止仅剩最后 5 天！飞船舱门即将关闭，地球上的“小探险家”请立刻就位！\n\n今年假期，恺乐星向 6-12 岁的孩子发出最高集结令！\n这一次，我们不按套路出牌。抛开课本与保护罩，把整个宇宙交还给他们。\n\n🎬 【恺乐星之旅】假日营预告大片，今日全网首发！\n\n在这里，没有标准答案，只有必须由小队共同破解的「星际生存危机」。\n从解密星球任务、动手造物，到直面未知的终极挑战——\n这群小探险家将在真实的试错与跌倒中，学会思考、学会合作，长出真正的勇敢！\n\n⏳ 报名倒数最后 5 天！\n与其让孩子在屏幕前消磨假期，不如放手，让他们去造一个属于自己的宇宙。\n点击影片，感受恺乐星的致命吸引力！☄️👇\n\n🎟 营期档案： 2026年12月7日 - 12月24日\n👾 招募对象： 6-12岁 小学生\n🔥 紧急提醒： 报名通道倒数 5 天关闭，绝版舱位分秒递减中，马上抢占！\n\n#CleverEducation #恺乐教育 #PBL #恺乐星之旅 #KidsCamp2026 #儿童假日营 #报名倒计时 #星际大冒险 #探索宇宙", "transcript": "We've got one more Here we go Mi Ke... company... Igor.", "brk": "Hook类型: 痛点直击 / 倒计时急迫感\n结构: 紧急呼叫痛点 → 抛出沉浸式活动亮点 → 倒计时催促报名\n为什么火: 用宇宙探险概念包装假日营，营造稀缺感与强烈的行动催促。\n改编角度: 针对Bukit Jalil家长放工迟痛点，推出安亲班/假日活动，强调一站式送音乐美术与户外体验。", "my": "紧急呼叫 Bukit Jalil 的家长，孩子放工迟接要怎么办\n你以为放工迟只能让孩子一直呆坐等候\n其实不是，真正的原因是少了一站式照顾和舒适环境\n第一个方法，把孩子送来全科补习和安亲班\n有经验的老师会一步步陪伴孩子完成当天学校的作业\n家长放工后不用再赶时间回家盯着孩子写功课\n第二个方法，让孩子在安亲班里参与美术和音乐活动\n把课本知识变成真实体验，让孩子开心学习\n孩子在舒适的环境中快乐放学，不用整天对着冷冰冰的屏幕\n第三个方法，周末和同伴一起参加户外体验活动\n近距离接触小动物，培养勇气与爱心\n每一次出游，都是孩子成长的一小步\n以前家长放工赶着回家，孩子独自在家里等很久\n现在有安亲班和载送服务，孩子放学后直接被接走\n想了解更多服务和课程，现在就可以私信我们预约时间\n让孩子在安心中学习，在快乐中成长", "tags": "CleverEducation, 恺乐教育, PBL, 恺乐星之旅, KidsCamp2026, 儿童假日营, 报名倒计时, 星际大冒险, 探索宇宙", "bait": false, "type": "Video", "likes": 18, "comments": 0, "er": 1.73, "followers": 1039, "date": "2026-11-13", "url": "https://www.instagram.com/p/DfrUE6CjGqk/", "video": true, "ratio": 0, "score": 1.73, "status": "未处理", "x": 1.0}, {"id": "Dghp7Q1iFCU", "tracker": "WC 竞对", "competitor": "clever_education_official", "caption": "🎬 【20周年限定特辑】独家记忆：假日营时光纪念册\n还记得你第一次参加假日营时的样子吗？\n是从害羞地不敢放手，到结业礼上笑得最灿烂的那一个；\n是从需要被照顾的小苗，长成了懂得分享与勇敢的大树。🌱\n\n从第 1 届的初次相遇，到第 20 届的欢声笑语，\n20 年的岁月，我们用镜头悄悄记录下了这 20 个假期的全部美好。\n\n每一帧画面，都是我们共同创作的“限量版童年”。\n\n赶紧点开视频，找找看：\n👉 哪一届有你的笑脸？\n👉 哪一位老师还是当年的模样？\n\n20载守护，童心同行。\n下一个假日营，我们继续精彩相约！❤️\n\n——————————————————\n🔔 关注 CLEVER 🔔\n🔵 Facebook <Clever Official> ⬇️\nhttps://www.facebook.com/cleverofficialpage\n\n🟪 Instagram <Clever_Education_Official> ⬇️\nhttps://www.instagram.com/clever_education_official/\n\n📕 小红书 <恺乐教育 CLEVER Education> ⬇️\nhttps://bit.ly/4anuFyE\n\n#CLEVEReducation #恺乐教育 #安亲班假日营 #20周年限定 #童年回忆杀 #独家记忆 #陪伴是最好的教育", "transcript": "从第一季的初次相遇到第二世纪的欢声笑语20年的岁月记录了无数个散散发王的童年今天让我们一起打开时光交囊重新属于我们的战友营技艺在第二季的初次相遇简单的游戏最诚序的笑脸那是我们故事开始的地方我们在合作中学会分享在挑战中收获勇敢每一个瞬间都是童年里最亮丽的色谈以不一个角印假日营的舞台越来越大精彩越来越多假日营不见了假日营不仅是家期更是冒想起航的地方从害羞羞涩到落落大方总需要背照顾到学会照顾他人见证你们的成长是我们最骄傲的事20年感谢千百个家庭的信任与选择感谢每一位用爱心陪伴的老师更感谢每一个该给我们温暖的孩子感谢每一位用爱心陪伴的老师", "brk": "", "my": "放工迟接孩子回家，真的让你每天很头痛吗？\n你以为只能一直麻烦邻居帮忙，或者花大钱找各种昂贵的补习班。\n其实不是这样的，真正让你安心的是选对一站式服务。\n第一步，看看有没有安亲班加全科补习加功课班。\n这样孩子放学后直接到这里，不用到处奔波。\n第二步，看看有没有送美术班和音乐课。\n让孩子在舒适环境中开心学习，不用额外烦恼才艺。\n第三步，看看有没有载送回家服务。\n这样就算放工迟了，孩子也有人安全照顾，不用在路边等很久。\n有些家长一开始很担心孩子适应不好，每天放工也赶得很累。\n后来让孩子来魏老师教室，不仅功课有人看着，还有丰富活动。\n现在你只需要点击下方，私信我们预约时间来参观。\n让孩子在安心中学习，在快乐中成长。", "tags": "CLEVEReducation, 恺乐教育, 安亲班假日营, 20周年限定, 童年回忆杀, 独家记忆, 陪伴是最好的教育", "bait": false, "type": "Video", "likes": 16, "comments": 0, "er": 1.54, "followers": 1039, "date": "2026-12-04", "url": "https://www.instagram.com/p/Dghp7Q1iFCU/", "video": true, "ratio": 0, "score": 1.54, "status": "未处理", "x": 0.9}, {"id": "Dgb9CinBkV1", "tracker": "WC 竞对", "competitor": "red_dragonfly_daycare", "caption": "💯 数学考获100分，值得一起庆祝！🥤\n\n恭喜红蜻蜓的同学考获数学满分！为了分享这份喜悦，红蜻蜓请大家喝饮料，一起为同学的好成绩欢呼！🎉\n\n100分的背后，是认真学习、反复练习，以及遇到不懂的题目时愿意问、愿意再试的努力。\n\n在红蜻蜓，我们为好成绩喝彩，也重视每个孩子的进步。从学会一道题、减少一个错误，到更主动完成功课，每一份努力都值得肯定。\n\n恭喜满分同学，也鼓励每一位正在努力的孩子：继续加油，争取比昨天的自己更进步！💛\n\n𝐏𝐮𝐜𝐡𝐨𝐧𝐠总行招生开放中！\n联系我们或预约参观了解！\n\n📲 𝐖𝐡𝐚𝐭𝐬𝐀𝐩𝐩：𝟎𝟏𝟕-𝟖𝟕𝟗𝟎𝟔𝟏𝟏\n📍 汉民华小附近\n\n#红蜻蜓 #PremiumClass #颁奖典礼2026 #puchong #红蜻蜓安亲班", "transcript": "", "brk": "Hook类型: 成果展示\n结构: 庆祝数学满分 → 肯定孩子背后的努力 → 引导报名与预约参观\n为什么火: 用具体的好成绩作为社会证明，直击家长希望孩子成绩进步的心理\n改编角度: 结合Bukit Jalil魏老师教室，以孩子的小进步或一站式安亲班日常为主题，吸引家长预约参观", "my": "数学考获满分，真的值得为孩子喝彩吗？\n很多家长以为，孩子只要成绩单拿全A，放学后就能自己在家把功课做好。\n其实不是，放工迟回家的你，面对孩子不会做的题目，往往也只能干着急。\n想要让孩子放学后不用熬夜，其实可以这样做。\n第一步，找一个有经验的老师。\n在魏老师教室，我们有全科补习和功课班，老师会陪着孩子完成功课，解决不懂的问题。\n第二步，把功课和兴趣结合起来。\n我们不仅有安亲班和全科补习，还送美术班和音乐课，让孩子在舒适的环境里开心学习。\n第三步，安排丰富的体验活动。\n每一次的户外一日游，无论是去近距离接触小动物，还是参观工厂，都能把书本知识变成真实体验。\n以前孩子放学一个人在家，功课拖到很晚都没做完，家长看了也很累。\n现在来到魏老师教室，舒适的学习环境加上贴心的照顾，让孩子在安心中学习，在快乐中成长。\n如果想让孩子快乐学习，现在孩子几岁了呢？\n欢迎来找我们呀，快来WhatsApp我们预约参观时间吧。\n让孩子在安心中学习，在快乐中成长 🌱 欢迎来找我们呀～ 💛", "tags": "红蜻蜓, PremiumClass, 颁奖典礼2026, puchong, 红蜻蜓安亲班", "bait": false, "type": "Carousel", "likes": 78, "comments": 0, "er": 0.88, "followers": 8849, "date": "2026-12-02", "url": "https://www.instagram.com/p/Dgb9CinBkV1/", "video": false, "ratio": 0, "score": 0.88, "status": "未处理", "x": 2.0}, {"id": "Dgbu8urgiaa", "tracker": "WC 竞对", "competitor": "red_dragonfly_daycare", "caption": "🎓 从小学生到中学生，孩子们真的长大了！\n\n红蜻蜓小六毕业典礼，让孩子们用舞蹈、合唱和戏剧表演，为小学生活留下难忘的回忆。看着他们认真演出、与朋友默契配合，我们也看见了这些日子以来的成长。💛\n\n「猜猜我是谁」带来阵阵笑声，《我们一起走过的路》让大家重温熟悉的日常。而爸爸妈妈写给孩子的信，字里行间的爱与期许，更让这一刻多了一份感动。\n\n谢谢家长们一路以来的信任，也谢谢老师们在功课与生活中的耐心陪伴。\n\n亲爱的毕业生，未来会遇见新的老师、新的朋友和新的挑战。愿你们带着在这里收获的友谊与信心，勇敢迈向下一站！毕业快乐！🤍\n\n红蜻蜓 𝗣𝘂𝗰𝗵𝗼𝗻𝗴 总行招生开放中！\n欢迎联系我们，预约参观，了解孩子放学后的学习与生活安排。\n\n📲 𝗪𝗵𝗮𝘁𝘀𝗔𝗽𝗽：𝟬𝟭𝟳-𝟴𝟳𝟵 𝟬𝟲𝟭𝟭\n📍 汉民华小附近\n\n#红蜻蜓 #红蜻蜓安亲班 #小六毕业典礼 #毕业快乐 #Puchong", "transcript": "Oh Here in our life, ladies, baby don't dream, so much of a pick out on a film, looking at the star place, party on two. Woooo It doesn't matter You wanna run me like a cruise, you're not a cruise You're not a cruise Because you stole everything, what you stole, what you lost, what you lost, how you can't see Look at the stars, they're all in the sky", "brk": "Hook类型: 情感共鸣\n结构: 毕业活动精彩画面混剪 → 孩子表演与家长信件感动瞬间 → 总结成长并引导预约参观\n为什么火: 记录孩子毕业里程碑触发家长集体情感共鸣，增强信任感\n改编角度: 聚焦Bukit Jalil教室日常，展示户外体验与才艺成果，吸引寻找一站式安亲班的家长预约试课", "my": "放工迟到还要赶着接孩子吗？\n每天看着孩子放学回家，功课写到深夜，\n你也觉得很心疼吧？\n以为放学后只能随便找个地方把孩子放下，\n其实不是这样的。\n第一，选对 Bukit Jalil 的安亲班很重要，\n安亲班加补习还有功课班，\n让孩子在舒适环境里写完功课。\n第二，不要只是盯着功课，\n音乐课和美术班也很重要，\n在魏老师教室，\n安亲班还送美术班和音乐课。\n第三，放工迟了也不用担心，\n我们有提供载送回家服务，\n解决家长放工迟、孩子等很久的烦恼。\n以前放工赶着接孩子，\n回家还要陪写功课到很晚，\n现在孩子在教室里开心学习，\n放学回家就能放松休息。\n现在孩子几岁了呢？\n赶快 WhatsApp 我们预约时间，\n来教室参观看看吧。\n让孩子在安心中学习，在快乐中成长。", "tags": "红蜻蜓, 红蜻蜓安亲班, 小六毕业典礼, 毕业快乐, Puchong", "bait": false, "type": "Video", "likes": 57, "comments": 3, "er": 0.68, "followers": 8849, "date": "2026-12-02", "url": "https://www.instagram.com/p/Dgbu8urgiaa/", "video": true, "ratio": 0, "score": 0.75, "status": "未处理", "x": 1.7}, {"id": "DgZdguBhEVp", "tracker": "WC 竞对", "competitor": "red_dragonfly_daycare", "caption": "🎓 小六毕业快乐！这一站，是告别，也是新的开始。\n\n从一起上课、一起玩闹，到今天站上舞台，为彼此献上用心准备的演出，孩子们用自己的方式，为小学时光留下美好的纪念。💛\n\n舞蹈、合唱、戏剧表演，还有让大家笑声不断的「猜猜我是谁」，每一个环节都藏着孩子们共同的回忆。\n\n当《我们一起走过的路》播放，那些熟悉的笑脸与日常片段再次出现；一封来自心里的爸爸妈妈的信，也让平时不好意思说出口的感谢，有了表达的机会。\n\n谢谢孩子们带来的欢笑，谢谢家长们一路的信任与支持，也谢谢老师们用心的教导与陪伴。\n\n亲爱的毕业生，愿你们带着这份友谊与勇气，走进中学，继续探索属于自己的精彩。毕业快乐，我们以你们为荣！🤍\n\n𝐏𝐮𝐜𝐡𝐨𝐧𝐠总行招生开放中！\n联系我们或预约参观了解！\n\n📲 𝐖𝐡𝐚𝐭𝐬𝐀𝐩𝐩：𝟎𝟏𝟕-𝟖𝟕𝟗𝟎𝟔𝟏𝟏\n📍 汉民华小附近\n\n#红蜻蜓 #PremiumClass #颁奖典礼2026 #puchong #红蜻蜓安亲班", "transcript": "", "brk": "Hook类型: 情感共鸣/身份共鸣\n结构: 毕业回顾与成果展示 → 师生家长感谢 → 引导Puchong总行招生\n为什么火: 记录孩子成长的高光时刻，触动家长对陪伴与教育的深层情感。\n改编角度: 聚焦Bukit Jalil魏老师教室，结合安亲班孩子的成长与户外体验活动日常进行情感向招生。", "my": "每天放工回家，孩子总是在安亲班等你到很晚吗？\n\n很多家长以为，放工迟就只能让孩子一直枯坐着等。\n\n其实不是这样的。\n\n第一，安亲班不只是等家长的地方，还能把功课全部做好。\n\n我们有超有经验的老师，在舒适的环境里陪着孩子。\n\n孩子写完功课，还能上音乐课和美术课。\n\n第二，周末不用烦恼孩子在家无聊。\n\n我们可以带孩子去接触小动物，或者参观工厂。\n\n把课本知识变成真实体验，让孩子在快乐中学习。\n\n第三，不用担心放工塞车赶不及接孩子。\n\n我们提供载送回家服务，把孩子安安稳稳送回你身边。\n\n以前放工赶着接孩子，总是心急如焚又觉得对不起孩子。\n\n现在把孩子交给我们，安亲、补习加上课外活动一次搞定。\n\n现在孩子几岁了呢？\n\n赶快 WhatsApp 我们预约时间来教室参观吧。\n\n让孩子在安心中学习，在快乐中成长。", "tags": "红蜻蜓, PremiumClass, 颁奖典礼2026, puchong, 红蜻蜓安亲班", "bait": false, "type": "Carousel", "likes": 62, "comments": 0, "er": 0.7, "followers": 8849, "date": "2026-12-01", "url": "https://www.instagram.com/p/DgZdguBhEVp/", "video": false, "ratio": 0, "score": 0.7, "status": "未处理", "x": 1.6}, {"id": "DfoUn8WmQC3", "tracker": "WC 竞对", "competitor": "red_dragonfly_daycare", "caption": "还在找蒲种小学安亲班❓孩子放学了，你还在上班，下班回家又得催功课❓\n\n在红蜻蜓，孩子放学后可以先冲凉换衣服，再吃一顿自家厨房准备的热午餐。有青菜、肉、鸡蛋和汤，吃得丰富，也吃得均衡。\n\n✏️ 写功课有人陪，不会的题有人教\n孩子卡在哪一步，受过培训的老师就从那一步教。一起读题、想办法，再让孩子自己动笔。\n\n📚 哪一科需要加强，就从哪里开始\n我们有认字班、主科补习和个人加强班。遇到 MPT4 等学校考试，也有备考冲刺班，带孩子复习重点、练习题型。\n\n🏮 放学后也有和朋友一起玩的时间 \n孩子可以一起玩游戏、庆祝节日。中心公共区域设有 CCTV，安亲照顾至**晚上 7:30**，下班后再来接也方便。\n\n孩子开心学习，你上班更安心，下班也更省心！\n\n🏆 Top 5【最佳安亲班 & 最佳补习班】 \n📍 红蜻蜓小学安亲班 · 蒲种 Puchong\n\n想知道这里适不适合你的孩子？带孩子一起来看看！\n📲 马上WhatsApp 发我们预约参观\n\n#蒲种安亲班 #Puchong安亲班 #红蜻蜓安亲班 #功课辅导 #蒲种补习", "transcript": "還在找樸中小學安親班孩子放學沒人顧下班回家還得催作業放學後的這段時間洪清廷幫你安排好孩子放學過來先充涼換衣服再吃一頓自家廚房準備的肉午餐有青菜有肉有雞蛋再配一碗湯吃得豐富也吃得均衡這裡非常安全公共區域都設有CCTV寫功課時有老師在旁讀處孩子卡在哪一步受過培訓的老師就從那一步交任字跟不上或有哪一顆想加強我們有任字班主科補習和個人加強班像MPT4這類學校考試也有衝刺班帶孩子複習重點練習提醒我們也會玩小遊戲做實驗一起慶祝節日等等", "brk": "Hook类型: 痛点直击\n结构: 痛点抛出（放学没人顾、催作业） → 饮食与照顾（冲凉吃午餐、CCTV安全） → 学习辅导（功课有人教、备考冲刺） → 结尾行动号召\n为什么火: 精准切中双职工父母「放学没人顾、怕孩子饿、回家还要催功课」的焦虑，给出全套解决方案。\n改编角度: 针对Bukit Jalil双职工家长，突出Weilaoshi Classroom安亲班不仅包办功课和接送，还「送音乐与美术课」及户外活动。", "my": "孩子放学了没人顾，你放工迟回家还得催功课吗？\n很多家长以为，放工迟接孩子就只能让他们在学校外面等很久。\n其实不是，把孩子交给我们就能完全放心。\n我们有三件事情每天都在做。\n第一件，孩子来到这里先冲凉换衣服，再吃一顿热乎的饭菜，吃得丰富又均衡。\n第二件，写功课时有经验的老师在旁边陪着，卡在哪里就从哪里开始教，不会让孩子独自面对难题。\n第三件，除了全科补习和功课班，我们还送美术班和音乐课，让孩子开心地学习。\n以前家长放工赶过来，孩子饿肚子，回家还要因为功课生闷气。\n现在孩子在安亲班吃饱了，功课写完了，还可以画画和玩游戏。\n现在孩子几岁了呢？\n欢迎来找我们呀，可以 WhatsApp 我们预约时间，带孩子来看看我们的环境。\n让孩子在安心中学习，在快乐中成长。", "tags": "蒲种安亲班, Puchong安亲班, 红蜻蜓安亲班, 功课辅导, 蒲种补习", "bait": false, "type": "Video", "likes": 37, "comments": 1, "er": 0.43, "followers": 8849, "date": "2026-11-12", "url": "https://www.instagram.com/p/DfoUn8WmQC3/", "video": true, "ratio": 0, "score": 0.45, "status": "未处理", "x": 1.0}, {"id": "Dg5Id8xjnoM", "tracker": "WC 竞对", "competitor": "red_dragonfly_daycare", "caption": "红蜻蜓学院再增加两间店面，学生人数保持不变，全面提升学习环境，让现有的孩子们享有更宽敞的空间与更完善的设施！❤️\n\n感恩家长们这么多年来对红蜻蜓学院的信任与支持。这一次的扩充与提升，是我们送给2027年所有新旧学生的一份福利。\n\n维持现有的班级数量与学生人数，增加更多的活动空间与学习设施，让每一位孩子都能从中受惠。\n\n📚 全新图书馆与阅读空间\n🎲 多元化益智游戏与活动设施\n🛋️ 休闲与娱乐空间\n🌱 更宽敞舒适的学习环境\n\n除了学习，我们也希望孩子们有更多的空间去阅读、休息、娱乐，与朋友们一起享受快乐的童年。\n\n目前，新楼层的装修工程已经完成了98%！🎉\n\n特别让我感动的是，这两个星期六、星期日，老师们依然回来帮忙整理、布置、规划整个新楼层。从桌椅的摆设、图书馆的打造、休闲区的布置，到各种益智游戏及活动用品的筹备，每一个角落都凝聚了老师们的心血。\n\n真的非常感恩我们有一群如此兢兢业业、不计较时间与付出、真心为孩子们着想的老师们。辛苦大家了！❤️\n\n感恩家长们多年来的支持，让我们有能力持续提升，也让我们有机会把更好的回馈给孩子们。\n\n2027年，让我们一起迎接一个更舒适、更宽敞、更有温度的红蜻蜓学院。\n\n期待孩子们回来时，脸上那一份惊喜与笑容。🥰\n\n#红蜻蜓学院 #RedDragonflyEducation\n#2027环境与设施全面升级\n#感恩家长的支持 #感恩老师的付出", "transcript": "", "brk": "Hook类型: 痛点直击（环境拥挤/孩子压力大）\n结构: 宣布扩大空间/设施升级 → 老师齐心布置 → 期待孩子惊喜\n为什么火: 展示了学院实力与用心，用“不扩招只扩容”给家长品质保证\n改编角度: 强调Bukit Jalil魏老师教室安亲班环境舒适，主打一站式送音乐美术，解决家长对孩子学习空间的担忧", "my": "孩子放工迟接回家，还在担心功课做不完吗❗🙆🏻‍♀️\n\n很多家长以为，放工迟接孩子回家，只能随便找个地方让他枯坐等。\n\n其实不是， Bukit Jalil 的魏老师教室，不只解决等待的问题。\n\n我们提供的是全方位的安心班，让孩子在舒适环境中学习。\n\n第一，全科补习加功课班，老师很有经验。\n\n孩子放学后直接来这里，功课有人盯着写。\n\n不懂的地方老师当场教，不用带回家烦父母。\n\n第二，送美术班和音乐课，开发多元能力。\n\n不只是死读书，还能学画画和音乐。\n\n让孩子在快乐中学习，培养更多兴趣。\n\n第三，还有户外体验活动，增加生活视野。\n\n带孩子去接触小动物和参观工厂。\n\n把课本知识变成真实体验，学习更有趣。\n\n有位 7 岁孩子的家长，也是邻居介绍来的。\n\n刚进小学时担心孩子适应不良，放工又迟。\n\n以前，放工赶着接孩子，回家还要面对堆积的功课。\n\n现在，孩子在魏老师教室过得很充实，功课写好了，还有音乐和美术。\n\n现在孩子几岁呢？\n\n欢迎 WhatsApp 我们预约时间，来教室参观看看。\n\n让孩子在安心中学习，在快乐中成长 🌱 欢迎来找我们呀～ 💛", "tags": "红蜻蜓学院, RedDragonflyEducation, 2027环境与设施全面升级, 感恩家长的支持, 感恩老师的付出", "bait": false, "type": "Video", "likes": 36, "comments": 1, "er": 0.42, "followers": 8849, "date": "2026-12-13", "url": "https://www.instagram.com/p/Dg5Id8xjnoM/", "video": true, "ratio": 0, "score": 0.44, "status": "未处理", "x": 1.0}, {"id": "Dg60aD0AWU3", "tracker": "WC 竞对", "competitor": "red_dragonfly_daycare", "caption": "🎉 红蜻蜓学院分院也全面升级啦！\n\n这一次，我们把四间店面的旧教室拆了重新做。只要是旧款的设计，我们都一一重新装修及提升，让整个分院更美观、更舒适、更有现代感。\n\n✅ 更大、更舒适的教室\n✅ 全新的图书馆及阅读区\n✅ 新增休闲区、活动区及娱乐区\n✅ 全新设计的办公室及接待处\n\n学生人数保持不变，教室数量也保持不变。\n\n我们就是希望让现有的孩子们享有更大的空间、更多的设施及更好的学习环境。❤️\n\n目前装修工程已接近尾声，赶在2027年1月开学前完成，让孩子们回来时有个焕然一新的学习体验！\n\n从总院到分院，我们都一样用心。🥰\n\n#红蜻蜓学院 #分院全面升级 #2027全新面貌", "transcript": "Ree ស្្្", "brk": "Hook类型: 痛点直击\n结构: 教室升级痛点 → 空间与设施改造展示 → 新学年环境承诺\n为什么火: 展示全新舒适的学习环境，直接戳中家长对孩子硬件设施的期待。\n改编角度: 强调Bukit Jalil魏老师教室安亲班一站式环境与特色，突出舒适空间及送音乐美术。", "my": "安亲班的一天，原来是这样的吗？\n\n很多家长觉得，安亲班只要有位子坐、能写完功课，就已经足够好了。\n\n其实不是这样的，孩子每天在里面待这么久，环境和空间真的非常重要。\n\n我们这里有舒适的学习环境，还有一群超有经验的老师。\n\n孩子放学来到这里，不只是完成功课，还能在安心中学习，在快乐中成长。\n\n我们提供全科补习和功课班，还会送美术班和音乐课，让孩子的校后时间过得更丰富。\n\n除了在课室里上课，我们还会带孩子参加户外体验活动，去接触小动物和参观工厂。\n\n有些学习真的不在课室里，而是在笑声、体验和探索中发生。\n\n以前家长放工比较迟，常常担心孩子在外面等太久，也不知道他们在里面过得好不好。\n\n现在孩子来到这里，不仅有老师贴心照顾，还有载送服务直接接送回家，家长真的放心很多。\n\n现在孩子几岁了呢？\n\n欢迎来找我们呀，可以私信我们了解更多课程。\n\n让孩子在安心中学习，在快乐中成长。", "tags": "红蜻蜓学院, 分院全面升级, 2027全新面貌", "bait": false, "type": "Video", "likes": 36, "comments": 0, "er": 0.41, "followers": 8849, "date": "2026-12-14", "url": "https://www.instagram.com/p/Dg60aD0AWU3/", "video": true, "ratio": 0, "score": 0.41, "status": "未处理", "x": 0.9}, {"id": "DhE_G87N4LY", "tracker": "WC 竞对", "competitor": "red_dragonfly_daycare", "caption": "🎒 明年就要上一年级啦！先来慢慢适应新生活 💛\n\n从月初开始，我们陆续迎来了2027年的小一新生。孩子们提前来到红蜻蜓，认识老师、交新朋友，也开始跟着中心的作息一起学习。📚\n\n上星期，部分孩子参加了汉民学校为期三天的适应活动，我们的老师也负责接送，让他们先熟悉放学后到中心的安排。🏫\n\n从幼儿园升上小学，要适应的事情不少。提早来熟悉一下，有老师陪着慢慢练习，孩子开学时也能更安心，爸爸妈妈少一份担心。🥰\n\n📲 𝐖𝐡𝐚𝐭𝐬𝐀𝐩𝐩：𝟎𝟏𝟕-𝟖𝟕𝟗𝟎𝟔𝟏𝟏\n📍 汉民华小附近\n.\n.\n.\n#红蜻蜓学院 #蒲种安亲班 #装修进度 #puchong #汉民学校", "transcript": "", "brk": "Hook类型: 痛点直击\n结构: 抛出升小一适应痛点 → 介绍提前适应与接送服务 → 呼吁WhatsApp咨询\n为什么火: 精准切中家长焦虑，展示实景接送服务建立信任。\n改编角度: 强调Bukit Jalil小一新生提早来Weilaoshi教室适应，解决家长开学焦虑并带出免费试课。", "my": "孩子明年就要上小学了，你还在担心他放学没人接吗\n\n很多家长以为，只要随便找一间靠近学校的安亲班，放学把孩子塞过去就行了\n\n其实不是，孩子突然换了新环境，放工迟的你如果没安排好接送，孩子只能在中心等很久\n\n想让孩子放学不害怕，只要做好这三步\n\n第一步，提前安排好功课班和全科补习\n\n每天放学后，让孩子直接回到有经验的老师身边\n\n老师会先带着完成学校功课，再复习各科内容\n\n这样放学时间不浪费，回到家不用再为功课发愁\n\n第二步，让孩子参加丰富的一日游和体验活动\n\n有些学习不在课室里，而是在笑声和探索中发生\n\n孩子们可以近距离接触小动物，或者去工厂参观\n\n把课本知识变成真实体验，学习变得好玩又开心\n\n第三步，选择安亲班加补习的一站式服务\n\n我们还贴心送美术班和音乐课\n\n孩子在舒适的环境里，不仅功课有人顾，还能培养兴趣\n\n放工比较迟的爸爸妈妈也不用急，我们提供载送回家服务\n\n以前孩子放学后不知道去哪里，家长上班总是心神不宁\n\n现在有了安亲班接送和老师照顾，孩子开心学习，家长也能安心上班\n\n现在孩子几岁了呢，欢迎发信息来问我们，或者预约时间来教室参观，让孩子在安心中学习，在快乐中成长", "tags": "红蜻蜓学院, 蒲种安亲班, 装修进度, puchong, 汉民学校", "bait": false, "type": "Carousel", "likes": 22, "comments": 0, "er": 0.25, "followers": 8849, "date": "2026-12-18", "url": "https://www.instagram.com/p/DhE_G87N4LY/", "video": false, "ratio": 0, "score": 0.25, "status": "未处理", "x": 0.6}]</script>
+<script>
+const DATA = JSON.parse(document.getElementById('data').textContent);
+const SUPA = 'https://tolgzacqagqqwsihdohh.supabase.co';
+const ANON = 'sb_publishable_vklg899lljtrAc05QuzPMw_vO7n8E2y';
+document.getElementById('updated').textContent = '数据更新于 2026-12-23 19:23 (GMT+8)';
+
+const $ = id => document.getElementById(id);
+const I = n => '<svg class="ic"><use href="#i-' + n + '"/></svg>';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => n >= 1e6 ? (n/1e6).toFixed(1)+'M' : n >= 1e3 ? (n/1e3).toFixed(1)+'K' : String(n);
+const getKey = () => ANON;  // anon key is baked in — safe, can only change status
+const firstLine = c => ((c || '').split('\n').map(l => l.trim()).filter(Boolean)[0] || '(无文案)');
+const byRec = {}; DATA.forEach(d => byRec[d.id] = d);
+
+function toast(msg, ok) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  t.style.borderColor = ok ? 'var(--green)' : 'var(--red)';
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+// ---- mission card ----
+function renderMission() {
+  const role = localStorage.getItem('tm_role') || '';
+  const name = localStorage.getItem('tm_name') || '';
+  const pend = DATA.filter(d => d.status === '未处理').length;
+  const hot = DATA.filter(d => d.status === '未处理' && (d.x || 0) >= 2).length;
+  const queue = DATA.filter(d => d.status === '拍摄中').length;
+  const done = DATA.filter(d => d.status === '已处理').length;
+  const m = $('mission');
+  if (role === 'Marketer') {
+    m.innerHTML = '<div class="mt">' + I('flame') + esc(name) + ',任务:从待挑选里选出值得拍的</div>'
+      + '<div class="md">待挑选 <b>' + pend + '</b> 条(其中真爆款 ×2+ 有 <b>' + hot + '</b> 条)'
+      + ' · 从下面清单直接选,或去雷达细看</div>';
+  } else if (role === 'Content Creator') {
+    m.innerHTML = '<div class="mt">' + I('video') + esc(name) + ',任务:清空拍摄中队列</div>'
+      + '<div class="md">队列还有 <b>' + queue + '</b> 条待做 · 已完成共 <b>' + done + '</b> 条</div>';
+  } else {
+    m.innerHTML = '<div class="mt">' + I('flame') + '团队概览</div>'
+      + '<div class="md">待挑选 <b>' + pend + '</b> 条 · 拍摄中 <b>' + queue + '</b> 条 · 已完成 <b>' + done + '</b> 条</div>';
+  }
+}
+
+function orderSections() {
+  // Marketer sees picks first; Creator sees shooting queue first
+  if ((localStorage.getItem('tm_role') || '') === 'Marketer') {
+    $('secShoot').parentNode.insertBefore($('secPick'), $('secShoot'));
+  } else {
+    $('secPick').parentNode.insertBefore($('secShoot'), $('secPick'));
+  }
+}
+
+// ---- identity ----
+function meLabel() {
+  const n = localStorage.getItem('tm_name'), r = localStorage.getItem('tm_role');
+  $('meLabel').innerHTML = n ? '<b>' + esc(n) + '</b>&nbsp;· ' + esc(r || '') : '未登记';
+}
+function showOverlay() {
+  $('oName').value = localStorage.getItem('tm_name') || '';
+  $('oRole').value = localStorage.getItem('tm_role') || 'Marketer';
+  $('overlay').classList.add('show');
+}
+$('oSave').onclick = () => {
+  const n = $('oName').value.trim();
+  if (!n) { $('oName').focus(); return; }
+  localStorage.setItem('tm_name', n);
+  localStorage.setItem('tm_role', $('oRole').value);
+  $('overlay').classList.remove('show');
+  meLabel(); orderSections(); renderMission();
+  refreshStatuses();
+};
+$('meBtn').onclick = showOverlay;
+meLabel();
+if (!localStorage.getItem('tm_name')) showOverlay();
+
+// ---- tabs ----
+document.querySelectorAll('.ntab').forEach(t => t.onclick = () => {
+  document.querySelectorAll('.ntab').forEach(x => x.classList.toggle('on', x === t));
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.id === 'p-' + t.dataset.p));
+  if (t.dataset.p === 'radar' && !$('radarWrap').querySelector('iframe')) {
+    const f = document.createElement('iframe'); f.src = 'index.html'; $('radarWrap').appendChild(f);
+  }
+});
+
+// ---- status write ----
+async function setStatus(d, val) {
+  try {
+    const r = await fetch(SUPA + '/rest/v1/posts?post_id=eq.' + encodeURIComponent(d.id), {
+      method: 'PATCH',
+      headers: { 'apikey': ANON, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+      body: JSON.stringify({ status: val })
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    d.status = val;
+    cacheStatus(d.id, val);
+    toast('✓ @' + d.competitor + ' → ' + val, true);
+  } catch (e) {
+    toast('失败: ' + e.message, false);
+  }
+  renderWork();
+}
+
+// ---- 今日工作 ----
+function pillBtn(cls, icon, label) {
+  return '<button class="pill ' + cls + '">' + I(icon) + label + '</button>';
+}
+
+function renderWork() {
+  const pend = DATA.filter(d => d.status === '未处理');
+  const shoot = DATA.filter(d => d.status === '拍摄中');
+  const done = DATA.filter(d => d.status === '已处理');
+  $('stPending').textContent = pend.length;
+  $('stShoot').textContent = shoot.length;
+  $('stDone').textContent = done.length;
+
+  // shooting queue
+  const sl = $('shootList'); sl.innerHTML = '';
+  if (!shoot.length) sl.innerHTML = '<div class="none">队列是空的 — Marketer 去爆款雷达挑几条拖进「拍摄中」</div>';
+  shoot.forEach(d => {
+    const r = document.createElement('div'); r.className = 'row';
+    r.innerHTML = '<a class="who2" href="https://www.instagram.com/' + d.competitor + '/" target="_blank">@' + esc(d.competitor) + '</a>'
+      + ((d.x || 0) >= 2 ? '<span class="xb">×' + d.x + '</span>' : '')
+      + '<span class="hookline">' + esc(firstLine(d.caption)) + '</span>'
+      + '<a class="pill" href="' + d.url + '" target="_blank">' + I('ext') + '原帖</a>'
+      + pillBtn('ok', 'check', '完成') + pillBtn('bad', 'x', '退回');
+    const btns = r.querySelectorAll('button');
+    btns[0].onclick = () => setStatus(d, '已处理');
+    btns[1].onclick = () => setStatus(d, '未处理');
+    sl.appendChild(r);
+  });
+
+  // picks
+  const picks = pend.filter(d => (d.x || 0) >= 2).sort((a, b) => (b.x || 0) - (a.x || 0)).slice(0, 8);
+  const pl = $('pickList'); pl.innerHTML = '';
+  if (!picks.length) pl.innerHTML = '<div class="none">暂时没有 ×2 以上的未处理爆款 — 等周一自动抓新数据</div>';
+  picks.forEach(d => {
+    const r = document.createElement('div'); r.className = 'row';
+    r.innerHTML = '<span class="xb">×' + d.x + '</span>'
+      + '<a class="who2" href="https://www.instagram.com/' + d.competitor + '/" target="_blank">@' + esc(d.competitor) + '</a>'
+      + '<span class="hookline">' + esc(firstLine(d.caption))
+      + '<small>🔥' + d.score + ' · ER ' + d.er + '% · 💬' + fmt(d.comments) + '</small></span>'
+      + '<a class="pill" href="' + d.url + '" target="_blank">' + I('ext') + '原帖</a>'
+      + pillBtn('ok', 'video', '选中拍摄') + pillBtn('bad', 'x', '跳过');
+    const btns = r.querySelectorAll('button');
+    btns[0].onclick = () => setStatus(d, '拍摄中');
+    btns[1].onclick = () => setStatus(d, '跳过');
+    pl.appendChild(r);
+  });
+  renderMission();
+}
+
+function applyStatusCache() {
+  try {
+    const c = JSON.parse(localStorage.getItem('st_cache') || '{}');
+    Object.keys(c).forEach(rid => { const d = byRec[rid]; if (d) d.status = c[rid]; });
+  } catch (e) {}
+}
+
+function cacheStatus(rid, val) {
+  try {
+    const c = JSON.parse(localStorage.getItem('st_cache') || '{}');
+    c[rid] = val; localStorage.setItem('st_cache', JSON.stringify(c));
+  } catch (e) {}
+}
+
+// ---- live statuses from Supabase ----
+async function refreshStatuses() {
+  applyStatusCache(); renderWork();  // last-known statuses first
+  if (Date.now() - (+localStorage.getItem('st_ts') || 0) < 600000) return;  // 10-min throttle
+  localStorage.setItem('st_ts', String(Date.now()));
+  const fresh = {};
+  try {
+    const r = await fetch(SUPA + '/rest/v1/posts?select=post_id,status', { headers: { 'apikey': ANON } });
+    if (!r.ok) return;
+    (await r.json()).forEach(row => {
+      const d = byRec[row.post_id];
+      if (d) d.status = row.status || '未处理';
+      if (row.status && row.status !== '未处理') fresh[row.post_id] = row.status;
+    });
+    localStorage.setItem('st_cache', JSON.stringify(fresh));
+    renderWork();
+  } catch (e) {}
+}
+
+orderSections();
+renderMission();
+renderWork();
+refreshStatuses();
+</script>
+<script>
+(function () {
+  var bs = document.querySelectorAll('.theme button');
+  function mark() { bs.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-t') === vrTheme.get())); }); }
+  bs.forEach(function (b) { b.addEventListener('click', function () { vrTheme.set(b.getAttribute('data-t')); }); });
+  document.addEventListener('themechange', mark);
+  mark();
+})();
+</script>
+</body>
+</html>
